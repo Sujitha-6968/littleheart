@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+# Angular / Node
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+# Editors / OS
+.idea/
+.DS_Store
+# Secrets: never commit real ones
+appsettings.*.local.json
+.env
