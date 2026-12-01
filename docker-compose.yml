@@ -1,0 +1,40 @@
+# Local SQL Server (free Developer edition) so you do not have to install anything.
+#   docker compose up -d            -> SQL Server only (run the API from Visual Studio)
+#   docker compose --profile full up --build -d   -> SQL Server + API in containers
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: littleheart-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "LittleHeart_Dev#2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    container_name: littleheart-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development   # creates the database schema on startup
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=LittleHeart;User Id=sa;Password=LittleHeart_Dev#2026;TrustServerCertificate=True;Encrypt=False"
+      Jwt__Key: "dev-only-key-change-me-0123456789-abcdefghijklmnop"
+      Cors__Origins__0: "http://localhost:4200"
+      ASPNETCORE_URLS: "http://+:5080"
+    ports:
+      - "5080:5080"
+
+volumes:
+  sqldata:
