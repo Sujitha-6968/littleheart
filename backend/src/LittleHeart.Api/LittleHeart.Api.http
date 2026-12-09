@@ -1,0 +1,51 @@
+# Try the API without the Angular app. Works in Visual Studio (.http files) and VS Code (REST Client).
+# Start the API first (http://localhost:5080).
+
+@host = http://localhost:5080
+
+### 1. Create an account
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "demo@littleheart.dev", "password": "Password123!", "displayName": "Demo Parent" }
+
+### 2. Sign in (the response token is stored in @token below)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@littleheart.dev", "password": "Password123!" }
+
+###
+@token = {{login.response.body.$.token}}
+
+### 3. Create an appointment
+POST {{host}}/api/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "11111111-1111-1111-1111-111111111111",
+  "title": "Cardiology check",
+  "provider": "Dr. Example",
+  "kind": "doctor",
+  "dateTime": "2026-12-01T10:30",
+  "location": "Hamburg",
+  "notes": "",
+  "remindMinutesBefore": 60,
+  "done": false
+}
+
+### 4. List appointments
+GET {{host}}/api/appointments
+Authorization: Bearer {{token}}
+
+### 5. Daily vitals (SQL GROUP BY)
+GET {{host}}/api/insights/vitals-daily?days=30
+Authorization: Bearer {{token}}
+
+### 6. Health check
+GET {{host}}/health
+
+### 7. OpenAPI description (Development only)
+GET {{host}}/openapi/v1.json
