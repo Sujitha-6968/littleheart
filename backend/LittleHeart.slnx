@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LittleHeart.Domain/LittleHeart.Domain.csproj" />
+    <Project Path="src/LittleHeart.Infrastructure/LittleHeart.Infrastructure.csproj" />
+    <Project Path="src/LittleHeart.Api/LittleHeart.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LittleHeart.Tests/LittleHeart.Tests.csproj" />
+  </Folder>
+</Solution>
