@@ -1,0 +1,60 @@
+<lh-page-header [title]="'Settings' | t" [subtitle]="'Profile, notifications and your data' | t" />
+
+<section class="card">
+  <h2 class="section-title">{{ 'Baby & parent' | t }}</h2>
+  <div class="form">
+    <label class="field">{{ 'Baby’s name' | t }}
+      <input [ngModel]="baby.profile().name" (ngModelChange)="baby.update({ name: $event })" />
+    </label>
+    <label class="field">{{ 'Date of birth' | t }}
+      <input type="date" [ngModel]="baby.profile().birthDate" (ngModelChange)="baby.update({ birthDate: $event })" />
+    </label>
+    <label class="field">{{ 'Your name' | t }}
+      <input [ngModel]="baby.profile().parentName" (ngModelChange)="baby.update({ parentName: $event })" />
+    </label>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">{{ 'Language' | t }}</h2>
+  <div class="tabs" role="group" [attr.aria-label]="'Language' | t">
+    <button class="tab" type="button" [class.active]="i18n.lang() === 'en'" (click)="i18n.lang.set('en')">English</button>
+    <button class="tab" type="button" [class.active]="i18n.lang() === 'de'" (click)="i18n.lang.set('de')">Deutsch</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">{{ 'Notifications' | t }}</h2>
+  <lh-reminder-permission />
+  <p class="muted">
+    {{ 'Reminders fire while LittleHeart is open in a tab. Background push notifications would need a service worker and a small backend.' | t }}
+  </p>
+</section>
+
+<section class="card">
+  <h2 class="section-title">{{ 'Your data' | t }}</h2>
+  <p class="muted" style="margin-bottom: 14px">
+    {{ 'Your data is stored in your account on the LittleHeart server. You can download or delete all of it at any time.' | t }}
+  </p>
+  <div class="actions">
+    <button class="btn" type="button" (click)="exportData()">{{ 'Download backup' | t }}</button>
+    <button class="btn" type="button" (click)="demo.seed()">{{ 'Load demo data' | t }}</button>
+    <button class="btn btn--alert" type="button" (click)="reset()">{{ 'Delete all data' | t }}</button>
+  </div>
+  @if (message()) {
+    <p class="chip chip--warn" style="margin-top: 12px">{{ message() }}</p>
+  }
+</section>
+
+<section class="card">
+  <h2 class="section-title">{{ 'Account' | t }}</h2>
+  <p class="muted" style="margin-bottom: 14px">{{ 'Signed in as {email}' | t: { email: auth.user()?.email ?? '' } }}</p>
+  <div class="actions">
+    <button class="btn" type="button" (click)="auth.logout()">{{ 'Sign out' | t }}</button>
+    <button class="btn btn--alert" type="button" (click)="deleteAccount()">{{ 'Delete my account' | t }}</button>
+  </div>
+</section>
+
+<p class="disclaimer">
+  {{ 'LittleHeart is a personal tracking tool, not a medical device, and it gives no medical advice. Always follow the guidance of your child’s care team. In an emergency call 112.' | t }}
+</p>

@@ -1,0 +1,97 @@
+@if (!editing()) {
+  <article class="sheet">
+    <header>
+      <h1>🚨 {{ 'Emergency card' | t }}</h1>
+      <p class="who">{{ baby.displayName() }}@if (baby.age()) { · {{ '{age} old' | t: { age: baby.age() } }} }</p>
+    </header>
+
+    <a class="btn btn--alert btn--xl call" href="tel:112">📞 {{ 'Call 112' | t }}</a>
+
+    @if (store.isEmpty()) {
+      <p class="empty">{{ 'Fill in the card now, while things are calm. It works offline.' | t }}</p>
+    }
+
+    <section>
+      <h2>{{ 'Diagnosis' | t }}</h2>
+      <p class="big">{{ p().diagnosis || '—' }}</p>
+    </section>
+
+    <section>
+      <h2>{{ 'Allergies' | t }}</h2>
+      <p class="big">
+        @for (a of store.allergyList(); track a) {
+          <span class="chip chip--alert">{{ a }}</span>
+        } @empty {
+          —
+        }
+      </p>
+    </section>
+
+    <section>
+      <h2>{{ 'Current medication' | t }}</h2>
+      <ul class="big">
+        @for (m of meds(); track m.id) {
+          <li>{{ m.name }} · {{ m.dose }} · {{ m.times.join(', ') }}</li>
+        } @empty {
+          <li>—</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>{{ 'If something is wrong' | t }}</h2>
+      <p class="big pre">{{ p().erInstructions || '—' }}</p>
+    </section>
+
+    <section>
+      <h2>{{ 'Hospital' | t }}</h2>
+      <p class="big">{{ p().hospital || '—' }}@if (p().bloodType) { · {{ 'Blood type' | t }} {{ p().bloodType }} }</p>
+    </section>
+
+    <section class="contacts">
+      @if (p().contactPhone) {
+        <a class="btn btn--xl" [href]="'tel:' + p().contactPhone">📞 {{ p().contactName || ('Contact' | t) }}</a>
+      }
+      @if (primary(); as doc) {
+        @if (doc.phone) {
+          <a class="btn btn--xl" [href]="'tel:' + doc.phone">🩺 {{ doc.name }}</a>
+        }
+      }
+    </section>
+
+    <div class="actions no-print">
+      <button class="btn" type="button" (click)="startEdit()">{{ 'Edit card' | t }}</button>
+      <button class="btn" type="button" (click)="print()">{{ 'Print' | t }}</button>
+    </div>
+  </article>
+} @else {
+  <form ngNoForm class="card form" (submit)="save($event)">
+    <h1 class="field--wide">{{ 'Edit emergency card' | t }}</h1>
+    <label class="field field--wide">{{ 'Diagnosis' | t }}
+      <input [(ngModel)]="form.f.diagnosis" />
+    </label>
+    <label class="field field--wide">{{ 'Allergies (comma separated)' | t }}
+      <input [(ngModel)]="form.f.allergies" />
+    </label>
+    <label class="field field--wide">{{ 'What to do in an emergency' | t }}
+      <textarea [(ngModel)]="form.f.erInstructions"></textarea>
+    </label>
+    <label class="field">{{ 'Preferred hospital' | t }}
+      <input [(ngModel)]="form.f.hospital" />
+    </label>
+    <label class="field">{{ 'Blood type' | t }}
+      <input [(ngModel)]="form.f.bloodType" />
+    </label>
+    <label class="field">{{ 'Emergency contact name' | t }}
+      <input [(ngModel)]="form.f.contactName" />
+    </label>
+    <label class="field">{{ 'Emergency contact phone' | t }}
+      <input type="tel" [(ngModel)]="form.f.contactPhone" />
+    </label>
+    <p class="muted field--wide">{{ 'Medication is pulled automatically from your Medication page.' | t }}</p>
+    <div class="actions field--wide">
+      <button class="btn btn--primary" type="submit">{{ 'Save' | t }}</button>
+      <button class="btn" type="button" (click)="editing.set(false)">{{ 'Cancel' | t }}</button>
+    </div>
+  </form>
+}
