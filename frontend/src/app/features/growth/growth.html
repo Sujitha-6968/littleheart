@@ -1,0 +1,92 @@
+<lh-page-header [title]="'Growth & vitals' | t" [subtitle]="'Weight, height, SpO₂, heart rate and blood pressure over time' | t">
+  <button class="btn btn--primary" type="button" (click)="showForm.set(!showForm())">
+    {{ (showForm() ? 'Close' : '+ Add measurement') | t }}
+  </button>
+</lh-page-header>
+
+@if (showForm()) {
+  <form ngNoForm class="card form" (submit)="save($event)">
+    <label class="field">{{ 'When' | t }}
+      <input type="datetime-local" [(ngModel)]="form.f.at" />
+    </label>
+    <label class="field">{{ 'Weight (kg)' | t }}
+      <input type="number" step="0.01" min="0" [(ngModel)]="form.f.weightKg" />
+    </label>
+    <label class="field">{{ 'Height (cm)' | t }}
+      <input type="number" step="0.1" min="0" [(ngModel)]="form.f.heightCm" />
+    </label>
+    <label class="field">{{ 'SpO₂ (%)' | t }}
+      <input type="number" min="0" max="100" [(ngModel)]="form.f.spo2" />
+    </label>
+    <label class="field">{{ 'Heart rate (bpm)' | t }}
+      <input type="number" min="0" [(ngModel)]="form.f.heartRate" />
+    </label>
+    <label class="field">{{ 'BP systolic' | t }}
+      <input type="number" min="0" [(ngModel)]="form.f.systolic" />
+    </label>
+    <label class="field">{{ 'BP diastolic' | t }}
+      <input type="number" min="0" [(ngModel)]="form.f.diastolic" />
+    </label>
+    <label class="field">{{ 'Temperature (°C)' | t }}
+      <input type="number" step="0.1" [(ngModel)]="form.f.temperatureC" />
+    </label>
+    <label class="field field--wide">{{ 'Note' | t }}
+      <input [(ngModel)]="form.f.note" [placeholder]="'Optional' | t" />
+    </label>
+    <button class="btn btn--primary" type="submit" [disabled]="!canSave()">{{ 'Save measurement' | t }}</button>
+  </form>
+}
+
+<div class="stats">
+  @for (m of metrics; track m.key) {
+    @let s = store.summary(m.key);
+    <lh-stat [label]="m.label | t" [value]="s ? (s.value | lhNumber) + ' ' + m.unit : '—'" [hint]="deltaHint(s)" />
+  }
+</div>
+
+<section class="card">
+  <div class="tabs" role="tablist">
+    @for (m of metrics; track m.key) {
+      <button
+        class="tab"
+        type="button"
+        role="tab"
+        [class.active]="metric() === m.key"
+        [attr.aria-selected]="metric() === m.key"
+        (click)="metric.set(m.key)"
+      >
+        {{ m.label | t }}
+      </button>
+    }
+  </div>
+  <lh-line-chart [points]="points()" [unit]="current().unit" [label]="'{metric} trend' | t: { metric: (current().label | t) }" />
+</section>
+
+<section class="card">
+  <h2 class="section-title">{{ 'History' | t }}</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'When' | t }}</th><th>{{ 'Weight' | t }}</th><th>{{ 'Height' | t }}</th><th>{{ 'SpO₂' | t }}</th><th>{{ 'HR' | t }}</th><th>{{ 'BP' | t }}</th><th>{{ 'Temp' | t }}</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of history(); track v.id) {
+          <tr>
+            <td>{{ v.at | lhDate: 'd MMM y, HH:mm' }}</td>
+            <td>{{ v.weightKg === null ? '–' : (v.weightKg | lhNumber) }}</td>
+            <td>{{ v.heightCm === null ? '–' : (v.heightCm | lhNumber: '1.0-1') }}</td>
+            <td>{{ v.spo2 ?? '–' }}</td>
+            <td>{{ v.heartRate ?? '–' }}</td>
+            <td>{{ v.systolic !== null && v.diastolic !== null ? v.systolic + '/' + v.diastolic : '–' }}</td>
+            <td>{{ v.temperatureC === null ? '–' : (v.temperatureC | lhNumber: '1.0-1') }}</td>
+            <td><button class="btn btn--ghost" type="button" (click)="store.remove(v.id)" [attr.aria-label]="'Delete measurement' | t">✕</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="muted">{{ 'No measurements yet.' | t }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

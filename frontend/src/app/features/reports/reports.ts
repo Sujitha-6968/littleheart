@@ -24,67 +24,7 @@ const readAsDataUrl = (file: File): Promise<string> =>
   selector: 'lh-reports',
   imports: [FormsModule, LhDatePipe, PageHeader, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <lh-page-header [title]="'Reports' | t" [subtitle]="'Echo results, blood work, discharge letters – all in one place' | t">
-      <button class="btn btn--primary" type="button" (click)="showForm.set(!showForm())">
-        {{ (showForm() ? 'Close' : '+ Add report') | t }}
-      </button>
-    </lh-page-header>
-
-    @if (showForm()) {
-      <form ngNoForm class="card form" (submit)="save($event)">
-        <label class="field">{{ 'Title' | t }}
-          <input [(ngModel)]="form.f.title" [placeholder]="'Echocardiogram, March' | t" required />
-        </label>
-        <label class="field">{{ 'Type' | t }}
-          <select [(ngModel)]="form.f.kind">
-            @for (k of kinds; track k) {
-              <option [value]="k">{{ k | t }}</option>
-            }
-          </select>
-        </label>
-        <label class="field">{{ 'Date' | t }}
-          <input type="date" [(ngModel)]="form.f.date" />
-        </label>
-        <label class="field">{{ 'File (PDF or image, up to 1 MB)' | t }}
-          <input type="file" accept=".pdf,image/*" (change)="onFile($event)" />
-        </label>
-        <label class="field field--wide">{{ 'Summary' | t }}
-          <textarea [(ngModel)]="form.f.summary" [placeholder]="'Key findings in your own words' | t"></textarea>
-        </label>
-        @if (error()) {
-          <p class="field--wide chip chip--warn">{{ error() }}</p>
-        }
-        <button class="btn btn--primary" type="submit" [disabled]="!form.value().title.trim()">{{ 'Save report' | t }}</button>
-      </form>
-    }
-
-    <ul class="list">
-      @for (r of store.all(); track r.id) {
-        <li class="list__item">
-          <span class="ico" aria-hidden="true">📄</span>
-          <div class="list__main">
-            <strong>{{ r.title }}</strong>
-            <span class="muted">{{ r.summary }}</span>
-          </div>
-          <span class="chip chip--primary">{{ r.kind | t }}</span>
-          <time class="muted">{{ r.date | lhDate: 'd MMM y' }}</time>
-          @if (r.dataUrl) {
-            <button class="btn" type="button" (click)="download(r)">{{ 'Download' | t }}</button>
-          } @else if (r.fileName) {
-            <span class="chip chip--warn" [title]="'Too large to store in the browser' | t">{{ r.fileName }} ({{ 'not stored' | t }})</span>
-          }
-          <button class="btn btn--ghost" type="button" (click)="store.remove(r.id)" [attr.aria-label]="'Delete report' | t">✕</button>
-        </li>
-      } @empty {
-        <li class="empty">{{ 'No reports yet.' | t }}</li>
-      }
-    </ul>
-
-    <p class="disclaimer">
-      {{ 'Files are stored in your account (up to 1 MB each). Larger files would go to cloud blob storage instead.' | t }}
-    </p>
-  `,
+  templateUrl: './reports.html',
 })
 export class Reports {
   protected readonly store = inject(ReportStore);

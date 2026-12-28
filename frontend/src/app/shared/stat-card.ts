@@ -6,13 +6,7 @@ export type Tone = 'default' | 'good' | 'warn' | 'alert';
   selector: 'lh-stat',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': '"stat stat--" + tone()' },
-  template: `
-    <span class="stat__label">{{ label() }}</span>
-    <strong class="stat__value">{{ value() }}</strong>
-    @if (hint()) {
-      <span class="stat__hint">{{ hint() }}</span>
-    }
-  `,
+  templateUrl: './stat-card.html',
 })
 export class StatCard {
   readonly label = input.required<string>();

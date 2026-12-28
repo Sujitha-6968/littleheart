@@ -1,0 +1,19 @@
+@if (geo(); as g) {
+  <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" [attr.aria-label]="label()">
+    @for (t of g.ticks; track t.y) {
+      <line class="grid" [attr.x1]="left" [attr.x2]="W - 16" [attr.y1]="t.y" [attr.y2]="t.y" />
+      <text class="axis" [attr.x]="left - 8" [attr.y]="t.y + 4" text-anchor="end">{{ t.label }}</text>
+    }
+    <path class="area" [attr.d]="g.area" />
+    <path class="line" [attr.d]="g.line" />
+    @for (d of g.dots; track $index) {
+      <circle class="dot" [attr.cx]="d.cx" [attr.cy]="d.cy" r="4">
+        <title>{{ d.y }} {{ unit() }}</title>
+      </circle>
+    }
+    <text class="axis" [attr.x]="left" [attr.y]="H - 8">{{ g.from }}</text>
+    <text class="axis" [attr.x]="W - 16" [attr.y]="H - 8" text-anchor="end">{{ g.to }}</text>
+  </svg>
+} @else {
+  <p class="muted empty-chart">{{ 'Add at least two readings to see a trend.' | t }}</p>
+}

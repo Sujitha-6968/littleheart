@@ -1,0 +1,51 @@
+<lh-page-header [title]="'Milestones' | t" [subtitle]="'The happy side of the log' | t" />
+
+<form ngNoForm class="card form" (submit)="add($event)">
+  <label class="field">{{ 'What happened' | t }}
+    <input [(ngModel)]="form.f.title" [placeholder]="'First smile' | t" required />
+  </label>
+  <label class="field">{{ 'Date' | t }}
+    <input type="date" [(ngModel)]="form.f.date" />
+  </label>
+  <label class="field">{{ 'Category' | t }}
+    <select [(ngModel)]="form.f.category">
+      <option value="social">{{ 'Social' | t }}</option>
+      <option value="motor">{{ 'Motor' | t }}</option>
+      <option value="feeding">{{ 'Feeding' | t }}</option>
+      <option value="other">{{ 'Other' | t }}</option>
+    </select>
+  </label>
+  <label class="field">{{ 'Note' | t }}
+    <input [(ngModel)]="form.f.note" />
+  </label>
+  <button class="btn btn--primary" type="submit" [disabled]="!form.value().title.trim()">{{ 'Add milestone' | t }}</button>
+  <div class="field field--wide">
+    {{ 'Ideas' | t }}
+    <div class="actions">
+      @for (idea of ideas; track idea) {
+        <button class="chip" type="button" (click)="pick(idea)">{{ idea | t }}</button>
+      }
+    </div>
+  </div>
+</form>
+
+<ol class="timeline">
+  @for (m of store.timeline(); track m.id) {
+    <li>
+      <span class="dot" aria-hidden="true"></span>
+      <div class="body">
+        <strong>{{ m.title }}</strong>
+        <span class="muted">
+          {{ m.date | lhDate: 'd MMM y' }}@if (ageAt(m.date)) { · {{ '{age} old' | t: { age: ageAt(m.date) } }} }
+        </span>
+        @if (m.note) {
+          <span>{{ m.note }}</span>
+        }
+      </div>
+      <span class="chip">{{ m.category | t }}</span>
+      <button class="btn btn--ghost" type="button" (click)="store.remove(m.id)" [attr.aria-label]="'Delete milestone' | t">✕</button>
+    </li>
+  } @empty {
+    <li class="empty">{{ 'Your first milestone will show up here.' | t }}</li>
+  }
+</ol>
