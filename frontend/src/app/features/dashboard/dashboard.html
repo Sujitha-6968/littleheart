@@ -1,0 +1,109 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">
+      {{ greeting() }}@if (baby.profile().parentName) {<span>, {{ baby.profile().parentName }}</span>}
+    </p>
+    <h1>
+      {{ baby.displayName() }}@if (baby.age()) {<small> · {{ '{age} old' | t: { age: baby.age() } }}</small>}
+    </h1>
+  </div>
+  <a routerLink="/emergency" class="btn btn--alert">🚨 {{ 'Emergency card' | t }}</a>
+</section>
+
+@if (isEmpty()) {
+  <div class="notice">
+    <div>
+      <strong>{{ 'Welcome to LittleHeart' | t }}</strong>
+      <span class="muted">{{ 'Add your own data, or explore with a fictional demo profile first.' | t }}</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn--primary" type="button" (click)="demo.seed()">{{ 'Load demo data' | t }}</button>
+      <a class="btn" routerLink="/settings">{{ 'Set up profile' | t }}</a>
+    </div>
+  </div>
+}
+
+<div class="stats stats--six">
+  <lh-stat [label]="'Next appointment' | t" [value]="nextAppointment()" [hint]="nextAppointmentHint()" />
+  <lh-stat
+    [label]="'Pumped today' | t"
+    [value]="feeding.pumpedTodayMl() + ' ml'"
+    [hint]="sessionsHint()"
+  />
+  <lh-stat
+    [label]="'Doses today' | t"
+    [value]="meds.givenToday() + ' / ' + meds.dueToday()"
+    [hint]="meds.overdueCount() ? ('{n} overdue' | t: { n: meds.overdueCount() }) : ('on track' | t)"
+    [tone]="meds.overdueCount() ? 'warn' : 'good'"
+  />
+  <lh-stat [label]="'Latest SpO₂' | t" [value]="latestSpo2()" [hint]="latestSpo2Hint()" />
+  <lh-stat [label]="'Open questions' | t" [value]="questions.openCount()" [hint]="'for the next visit' | t" />
+  <lh-stat
+    [label]="'Episodes · 7 days' | t"
+    [value]="episodes.last7Count()"
+    [hint]="episodes.severeLast7() ? ('{n} severe' | t: { n: episodes.severeLast7() }) : ('none severe' | t)"
+    [tone]="episodes.severeLast7() ? 'alert' : 'default'"
+  />
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2 class="section-title">{{ 'Next up' | t }}</h2>
+    <ul class="list">
+      @for (r of nextUp(); track r.id) {
+        <li class="list__item">
+          <span class="ico" aria-hidden="true">{{ icon(r.kind) }}</span>
+          <div class="list__main">
+            <strong>{{ r.title }}</strong>
+            <span class="muted">{{ r.body }}</span>
+          </div>
+          <div class="when">
+            <time>{{ r.eventAt | lhDate: 'EEE HH:mm' }}</time>
+            <span class="muted">{{ until(r.eventAt) }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">{{ 'Nothing scheduled. Add an appointment, a medication or a feeding plan.' | t }}</li>
+      }
+    </ul>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2 class="section-title">{{ 'Weight trend' | t }}</h2>
+      <lh-line-chart [points]="weightPoints()" unit="kg" [label]="'Weight trend in kilograms' | t" />
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">{{ 'Questions for the doctor' | t }}</h2>
+      <ul class="list">
+        @for (q of topQuestions(); track q.id) {
+          <li class="list__item">
+            <div class="list__main">
+              <strong>{{ q.text }}</strong>
+              <span class="muted">{{ q.category }}</span>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">{{ 'No open questions.' | t }}</li>
+        }
+      </ul>
+      <a class="btn btn--ghost" routerLink="/questions">{{ 'All questions' | t }} →</a>
+    </section>
+  </div>
+</div>
+
+<section class="card">
+  <h2 class="section-title">{{ 'Quick log' | t }}</h2>
+  <div class="actions">
+    <a class="btn" routerLink="/feeding">🥛 {{ 'Pump / feed' | t }}</a>
+    <a class="btn" routerLink="/medication">💊 {{ 'Give a dose' | t }}</a>
+    <a class="btn" routerLink="/growth">📈 {{ 'Add measurement' | t }}</a>
+    <a class="btn" routerLink="/episodes">📝 {{ 'Log an episode' | t }}</a>
+    <a class="btn" routerLink="/questions">❓ {{ 'Add a question' | t }}</a>
+  </div>
+</section>
+
+<p class="disclaimer">
+  {{ 'LittleHeart is a personal log, not a medical device. It does not replace advice from your care team.' | t }}
+</p>
