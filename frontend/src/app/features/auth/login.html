@@ -1,0 +1,42 @@
+<main class="wrap">
+  <section class="card panel">
+    <h1>❤️ {{ 'LittleHeart' | t }}</h1>
+    <p class="muted">{{ 'A calm place for everything about your little one’s care.' | t }}</p>
+
+    <div class="tabs" role="group" [attr.aria-label]="'Account' | t">
+      <button class="tab" type="button" [class.active]="mode() === 'login'" (click)="mode.set('login')">{{ 'Sign in' | t }}</button>
+      <button class="tab" type="button" [class.active]="mode() === 'register'" (click)="mode.set('register')">{{ 'Create account' | t }}</button>
+    </div>
+
+    <form ngNoForm class="fields" (submit)="submit($event)">
+      @if (mode() === 'register') {
+        <label class="field">{{ 'Your name' | t }}
+          <input autocomplete="name" [(ngModel)]="form.f.displayName" />
+        </label>
+      }
+      <label class="field">{{ 'Email' | t }}
+        <input type="email" autocomplete="email" [(ngModel)]="form.f.email" />
+      </label>
+      <label class="field">{{ 'Password' | t }}
+        <input type="password" [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" [(ngModel)]="form.f.password" />
+      </label>
+
+      @if (error()) {
+        <p class="chip chip--alert" role="alert">{{ error() }}</p>
+      }
+
+      <button class="btn btn--primary btn--xl" type="submit" [disabled]="busy()">
+        {{ (mode() === 'login' ? 'Sign in' : 'Create account') | t }}
+      </button>
+    </form>
+
+    <div class="lang" role="group" [attr.aria-label]="'Language' | t">
+      <button type="button" [class.on]="i18n.lang() === 'en'" (click)="i18n.lang.set('en')">EN</button>
+      <button type="button" [class.on]="i18n.lang() === 'de'" (click)="i18n.lang.set('de')">DE</button>
+    </div>
+
+    <p class="muted small">
+      {{ 'Your data is stored in your account on the LittleHeart server. LittleHeart is a personal tracking tool, not a medical device.' | t }}
+    </p>
+  </section>
+</main>

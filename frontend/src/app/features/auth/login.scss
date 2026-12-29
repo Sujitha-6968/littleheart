@@ -1,0 +1,46 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 16px;
+}
+.panel {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 420px);
+  margin: 0;
+}
+h1 {
+  font-size: 2rem;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+}
+.small {
+  font-size: 0.8rem;
+}
+.lang {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  width: fit-content;
+  background: var(--surface-2);
+  border-radius: 12px;
+}
+.lang button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.lang button.on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
