@@ -1,0 +1,62 @@
+@if (auth.isLoggedIn()) {
+  <div class="shell">
+    <aside class="sidebar">
+      <a routerLink="/dashboard" class="brand" [attr.aria-label]="'LittleHeart home' | t">
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+        <span>{{ 'LittleHeart' | t }}</span>
+      </a>
+
+      <nav [attr.aria-label]="'Main' | t">
+        @for (item of nav; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="active">
+            <span class="ico" aria-hidden="true">{{ item.icon }}</span>
+            <span class="lbl">{{ item.label | t }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="lang" role="group" [attr.aria-label]="'Language' | t">
+        <button type="button" [class.on]="i18n.lang() === 'en'" (click)="i18n.lang.set('en')">EN</button>
+        <button type="button" [class.on]="i18n.lang() === 'de'" (click)="i18n.lang.set('de')">DE</button>
+      </div>
+
+      <div class="account">
+        <span class="who" [title]="auth.user()?.email ?? ''">{{ auth.user()?.displayName }}</span>
+        <button type="button" (click)="auth.logout()">{{ 'Sign out' | t }}</button>
+      </div>
+
+      <a routerLink="/emergency" routerLinkActive="active" class="sos">
+        <span aria-hidden="true">🚨</span>
+        <span class="lbl">{{ 'Emergency card' | t }}</span>
+      </a>
+    </aside>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}
+
+<div class="toasts" aria-live="polite">
+  @if (sync.error(); as message) {
+    <div class="toast toast--error" role="alert">
+      <div>
+        <strong>{{ message }}</strong>
+      </div>
+      <button type="button" (click)="sync.clearError()" [attr.aria-label]="'Dismiss reminder' | t">✕</button>
+    </div>
+  }
+  @for (t of scheduler.toasts(); track t.id) {
+    <div class="toast" role="status">
+      <div>
+        <strong>{{ t.title }}</strong>
+        <span>{{ t.body }}</span>
+      </div>
+      <button type="button" (click)="scheduler.dismiss(t.id)" [attr.aria-label]="'Dismiss reminder' | t">✕</button>
+    </div>
+  }
+</div>
