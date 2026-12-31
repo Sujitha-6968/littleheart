@@ -6,8 +6,6 @@ I built it for my own family, and as a full-stack portfolio project in the stack
 
 > LittleHeart is a personal log, not a medical device.
 
-![Dashboard](docs/screenshots/dashboard-light.png)
-
 ## Tech stack
 
 | Layer | Technology |
