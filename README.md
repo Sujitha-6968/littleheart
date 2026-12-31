@@ -130,10 +130,3 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every push.
 - Not deployed yet. See [docs/azure-deployment.md](docs/azure-deployment.md) for the planned Azure App Service + Azure SQL setup.
 - Idea for an event-driven extension: publish domain events (for example "dose missed") through an outbox table to Azure Service Bus.
 
-## Screenshots
-
-| German | Mobile | Emergency card |
-|---|---|---|
-| ![](docs/screenshots/de-dashboard-light.png) | ![](docs/screenshots/dashboard-mobile.png) | ![](docs/screenshots/emergency-card.png) |
-
-The screenshots show the Angular UI; the app now requires signing in.
