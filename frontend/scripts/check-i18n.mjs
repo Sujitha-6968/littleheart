@@ -33,7 +33,7 @@ function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) yield* walk(path);
-    else if (/\.(ts|html)$/.test(name) && !name.endsWith('translations.ts')) yield path;
+    else if (/\.(ts|html)$/.test(name) && !name.endsWith('translations.ts') && !name.endsWith('.spec.ts')) yield path;
   }
 }
 
